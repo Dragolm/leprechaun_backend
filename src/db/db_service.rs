@@ -1,5 +1,5 @@
 use crate::api::budget::{Budget, BudgetId, Expense, ExpenseId};
-use crate::error::DBError;
+use crate::errors::DBError;
 
 pub trait DBService {
     fn create_budget(&self, budget: Budget) -> Result<(), DBError>;
@@ -8,9 +8,9 @@ pub trait DBService {
     fn fetch_budget(&self, budget_id: BudgetId) -> Result<Budget, DBError>;
     fn get_budget_list(&self) -> Result<Vec<(BudgetId, String)>, DBError>;
     fn modify_budget(&self) -> Result<(), DBError> {
-        DBError("feature not implemented")
+        Err(DBError::Unimplemented)
     }
-    fn record_expense(&self) -> Result<(), DBError>;
-    fn get_expenses(&self, expense_id: ExpenseId) -> Result<Expense, DBError>;
-    fn get_expense_list(&self) -> Result<Vec<(ExpenseId, String)>, DBError>;
+    fn record_expense(&self, expense: Expense) -> Result<(), DBError>;
+    fn get_expense(&self, expense_id: ExpenseId) -> Result<Expense, DBError>;
+    fn get_expense_list(&self) -> Result<Vec<(ExpenseId, u32)>, DBError>;
 }

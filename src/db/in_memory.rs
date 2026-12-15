@@ -1,5 +1,6 @@
 use crate::api::budget::{Budget, BudgetId, Expense, ExpenseId};
 use crate::db::db_service::DBService;
+use crate::errors::DBError;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -9,7 +10,7 @@ struct InMemoryDB {
 }
 
 impl InMemoryDB {
-    fn new() -> self {
+    fn new() -> Self {
         InMemoryDB {
             budgets: Mutex::new(HashMap::new()),
             expenses: Mutex::new(HashMap::new()),
@@ -21,7 +22,7 @@ impl DBService for InMemoryDB {
     fn create_budget(&self, budget: Budget) -> Result<(), DBError> {
         {
             let mut budget_guard = self.budgets.lock().unwrap();
-            budget_guard.insert(Budget.id, Budget);
+            budget_guard.insert(budget.get_id(), budget);
         }
         Ok(())
     }
@@ -29,7 +30,7 @@ impl DBService for InMemoryDB {
     fn delete_budget(&self, budget_id: BudgetId) -> Result<(), DBError> {
         {
             let mut budget_guard = self.budgets.lock().unwrap();
-            budget_guard.remove(budget_id);
+            budget_guard.remove(&budget_id);
         }
         Ok(())
     }
@@ -37,7 +38,7 @@ impl DBService for InMemoryDB {
     fn update_budget(&self, budget: Budget) -> Result<(), DBError> {
         {
             let mut budget_guard = self.budgets.lock().unwrap();
-            budget_guard.insert(budget.id, budget);
+            budget_guard.insert(budget.get_id(), budget);
         }
         Ok(())
     }
@@ -45,50 +46,50 @@ impl DBService for InMemoryDB {
     fn fetch_budget(&self, budget_id: BudgetId) -> Result<Budget, DBError> {
         {
             let budget_guard = self.budgets.lock().unwrap();
-            match budget_guard.get(budget_id) {
-                Some(budget) => budget,
-                None => return DBError::BudgetNotFound,
-            }
+            budget_guard
+                .get(&budget_id)
+                .cloned()
+                .ok_or(DBError::BudgetNotFound)
         }
     }
 
     fn get_budget_list(&self) -> Result<Vec<(BudgetId, String)>, DBError> {
-        let mut budget_list: Vec<(BudgetId, String)> = vec::new();
+        let mut budget_list: Vec<(BudgetId, String)> = Vec::new();
         {
             let budget_guard = self.budgets.lock().unwrap();
-            for budget in budget_guard.values {
-                budget_list.push((budget.id, budget.name));
+            for budget in budget_guard.values() {
+                budget_list.push((budget.get_id(), budget.get_name()));
             }
         }
-        budget_list
+        Ok(budget_list)
     }
 
     fn record_expense(&self, expense: Expense) -> Result<(), DBError> {
         {
             let mut expense_guard = self.expenses.lock().unwrap();
-            expense_guard.insert(expense.id, expense)
+            expense_guard.insert(expense.get_id(), expense);
         }
         Ok(())
     }
 
-    fn get_expenses(&self, expense_id: ExpenseId) -> Result<Expense, DBError> {
+    fn get_expense(&self, expense_id: ExpenseId) -> Result<Expense, DBError> {
         {
             let expense_guard = self.expenses.lock().unwrap();
-            match expense_guard.get(expense_id) {
-                Some(expense) => expense,
-                None => DBError::ExpenseNotFound,
+            match expense_guard.get(&expense_id) {
+                Some(expense) => Ok(expense.clone()),
+                None => Err(DBError::ExpenseNotFound),
             }
         }
     }
 
-    fn get_expense_list(&self) -> Result<Vec<(ExpenseId, String)>, DBError> {
-        let mut expense_list: Vec<(ExpenseId, String)> = vec::new();
+    fn get_expense_list(&self) -> Result<Vec<(ExpenseId, u32)>, DBError> {
+        let mut expense_list: Vec<(ExpenseId, u32)> = Vec::new();
         {
             let expense_guard = self.expenses.lock().unwrap();
-            for expense in expense_guard.values {
-                expense_list.push((expense.id, expense.name));
+            for expense in expense_guard.values() {
+                expense_list.push((expense.get_id(), expense.get_amount()));
             }
         }
-        expense_list
+        Ok(expense_list)
     }
 }

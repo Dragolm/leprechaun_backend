@@ -10,7 +10,7 @@ pub enum BudgetError {
 impl fmt::Display for BudgetError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            BudgetError::NotFound(id) => write!(f, "budget ID not found"),
+            BudgetError::NotFound(id) => write!(f, "budget {} not found", id),
             BudgetError::InvalidAmount => write!(f, "Not a valid number"),
             BudgetError::Unimplemented => {
                 write!(f, "This feature or funtion is currently Unimplemented")
