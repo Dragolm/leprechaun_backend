@@ -1,4 +1,6 @@
-use crate::api::budget::{Budget, BudgetId, Expense, ExpenseId};
+use crate::api::budget::{Budget, BudgetId};
+use crate::api::expense::{Expense, ExpenseId};
+use crate::api::tag::{Tag, TagId};
 use crate::db::db_service::DBService;
 use crate::errors::DBError;
 use std::collections::HashMap;
@@ -35,10 +37,13 @@ impl DBService for InMemoryDB {
         Ok(())
     }
 
-    fn update_budget(&self, budget: Budget) -> Result<(), DBError> {
+    fn update_budget(&self, budget_id: BudgetId, balance: u64) -> Result<(), DBError> {
         {
             let mut budget_guard = self.budgets.lock().unwrap();
-            budget_guard.insert(budget.get_id(), budget);
+            match budget_guard.get_mut(&budget_id) {
+                Some(budget) => budget.update_balance(balance),
+                None => return Err(DBError::SomeError),
+            };
         }
         Ok(())
     }

@@ -2,31 +2,13 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_BUDGET_ID: AtomicU64 = AtomicU64::new(1);
-static NEXT_EXPENSE_ID: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct BudgetId {
     pub id: u64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct ExpenseId {
-    pub id: u64,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct TagId {
-    id: u64,
-}
-
-#[derive(Debug, Clone)]
-pub struct Tag {
-    id: TagId,
-    name: String,
-    description: Option<String>,
-}
-
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Budget {
     id: BudgetId,
     name: String,
@@ -37,16 +19,9 @@ pub struct Budget {
     end_date: String,   //Placeholder
 }
 
-#[derive(Debug, Clone)]
-pub struct Expense {
-    id: ExpenseId,
-    amount: u32,
-    date: String, //Placeholder
-    tags: Vec<Tag>,
-}
-
 impl Budget {
     fn new(
+        //UNITTESTED
         name: String,
         amount: u64,
         parents: Vec<BudgetId>,
@@ -71,17 +46,25 @@ impl Budget {
     }
 
     pub fn get_name(&self) -> String {
+        //UNITTESTED
         self.name.clone()
+    }
+
+    pub fn update_balance(&mut self, balance: u64) {
+        //UNITTESTED
+        self.balance = balance;
+    }
+
+    fn update(&mut self, name: String, credit_amount: u64) {
+        //UNITTESTED
+        self.name = name;
+        self.og_amount = credit_amount;
     }
 }
 
-impl Expense {
-    pub fn get_id(&self) -> ExpenseId {
-        self.id
-    }
-
-    pub fn get_amount(&self) -> u32 {
-        self.amount
+impl Budget {
+    fn debit(&self, amount: u64) -> u64 {
+        self.balance - amount
     }
 }
 
@@ -90,7 +73,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn check_constructor() {
+    fn check_budget_constructor() {
         let constr_object = Budget::new(
             "bud".to_string(),
             25,
@@ -104,5 +87,35 @@ mod test {
         assert_eq!(constr_object.parents, Vec::new());
         assert_eq!(constr_object.start_date, "start_date");
         assert_eq!(constr_object.end_date, "end_date");
+    }
+
+    #[test]
+    fn check_budget_getter_functions() {
+        let budget = Budget::new(
+            "bud".to_string(),
+            25,
+            Vec::new(),
+            "start_date".to_string(),
+            "end_date".to_string(),
+        );
+        assert_eq!(budget.get_name(), "bud")
+    }
+
+    #[test]
+    fn check_budget_setter_functions() {
+        let mut budget = Budget::new(
+            "bud".to_string(),
+            25,
+            Vec::new(),
+            "start_date".to_string(),
+            "end_date".to_string(),
+        );
+
+        budget.update_balance(50);
+        assert_eq!(budget.balance, 50);
+
+        budget.update("bud2".to_string(), 50);
+        assert_eq!(budget.og_amount, 50);
+        assert_eq!(budget.name, "bud2")
     }
 }

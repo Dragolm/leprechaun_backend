@@ -1,10 +1,12 @@
-use crate::api::budget::{Budget, BudgetId, Expense, ExpenseId};
+use crate::api::budget::{Budget, BudgetId};
+use crate::api::expense::{Expense, ExpenseId};
+use crate::api::tag::{Tag, TagId};
 use crate::errors::DBError;
 
 pub trait DBService {
     fn create_budget(&self, budget: Budget) -> Result<(), DBError>;
     fn delete_budget(&self, budget_id: BudgetId) -> Result<(), DBError>;
-    fn update_budget(&self, budget: Budget) -> Result<(), DBError>;
+    fn update_budget(&self, budget_id: BudgetId, balance: u64) -> Result<(), DBError>;
     fn fetch_budget(&self, budget_id: BudgetId) -> Result<Budget, DBError>;
     fn get_budget_list(&self) -> Result<Vec<(BudgetId, String)>, DBError>;
     fn modify_budget(&self) -> Result<(), DBError> {
