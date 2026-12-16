@@ -1,7 +1,7 @@
 use crate::api::budget::{Budget, BudgetId};
 use crate::api::expense::{Expense, ExpenseId};
 use crate::api::tag::{Tag, TagId};
-use crate::db::db_service::{BudgetDBService, ExpenseDBService};
+use crate::db::db_service::{BudgetDBService, ExpenseDBService, TagDBService};
 use crate::errors::DBError;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -9,6 +9,7 @@ use std::sync::Mutex;
 struct InMemoryDB {
     budgets: Mutex<HashMap<BudgetId, Budget>>,
     expenses: Mutex<HashMap<ExpenseId, Expense>>,
+    tags: Mutex<HashMap<TagId, Tag>>,
 }
 
 impl InMemoryDB {
@@ -16,6 +17,7 @@ impl InMemoryDB {
         InMemoryDB {
             budgets: Mutex::new(HashMap::new()),
             expenses: Mutex::new(HashMap::new()),
+            tags: Mutex::new(HashMap::new()),
         }
     }
 }
@@ -98,5 +100,35 @@ impl ExpenseDBService for InMemoryDB {
             }
         }
         Ok(expense_list)
+    }
+}
+
+impl TagDBService for InMemoryDB {
+    fn create_tag(&self, tag: Tag) -> Result<(), DBError> {
+        {
+            let mut tag_guard = self.tags.lock().unwrap();
+            tag_guard.insert(tag.get_id(), tag);
+        }
+        Ok(())
+    }
+
+    fn update_tag(&self, name: String, tag_id: TagId) -> Result<(), DBError> {
+        {
+            let mut tag_guard = self.tags.lock().unwrap();
+            let tag = match tag_guard.get_mut(&tag_id) {
+                Some(tag) => tag,
+                None => return Err(DBError::SomeError),
+            };
+            tag.set_name(name);
+        }
+        Ok(())
+    }
+
+    fn delete_tag(&self, tag_id: TagId) -> Result<(), DBError> {
+        {
+            let mut tag_guard = self.tags.lock().unwrap();
+            tag_guard.remove(&tag_id);
+        }
+        Ok(())
     }
 }

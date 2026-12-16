@@ -20,4 +20,8 @@ pub trait ExpenseDBService {
     fn get_expense_list(&self) -> Result<Vec<(ExpenseId, u32)>, DBError>;
 }
 
-pub trait TagDBService {}
+pub trait TagDBService {
+    fn create_tag(&self, tag: Tag) -> Result<(), DBError>;
+    fn update_tag(&self, name: String, tag_id: TagId) -> Result<(), DBError>;
+    fn delete_tag(&self, tag_id: TagId) -> Result<(), DBError>;
+}
