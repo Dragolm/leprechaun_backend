@@ -1,7 +1,7 @@
 use crate::api::budget::{Budget, BudgetId};
 use crate::api::expense::{Expense, ExpenseId};
 use crate::api::tag::{Tag, TagId};
-use crate::db::db_service::DBService;
+use crate::db::db_service::{BudgetDBService, ExpenseDBService};
 use crate::errors::DBError;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -20,7 +20,7 @@ impl InMemoryDB {
     }
 }
 
-impl DBService for InMemoryDB {
+impl BudgetDBService for InMemoryDB {
     fn create_budget(&self, budget: Budget) -> Result<(), DBError> {
         {
             let mut budget_guard = self.budgets.lock().unwrap();
@@ -68,7 +68,9 @@ impl DBService for InMemoryDB {
         }
         Ok(budget_list)
     }
+}
 
+impl ExpenseDBService for InMemoryDB {
     fn record_expense(&self, expense: Expense) -> Result<(), DBError> {
         {
             let mut expense_guard = self.expenses.lock().unwrap();

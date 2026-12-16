@@ -3,7 +3,7 @@ use crate::api::expense::{Expense, ExpenseId};
 use crate::api::tag::{Tag, TagId};
 use crate::errors::DBError;
 
-pub trait DBService {
+pub trait BudgetDBService {
     fn create_budget(&self, budget: Budget) -> Result<(), DBError>;
     fn delete_budget(&self, budget_id: BudgetId) -> Result<(), DBError>;
     fn update_budget(&self, budget_id: BudgetId, balance: u64) -> Result<(), DBError>;
@@ -12,7 +12,12 @@ pub trait DBService {
     fn modify_budget(&self) -> Result<(), DBError> {
         Err(DBError::Unimplemented)
     }
+}
+
+pub trait ExpenseDBService {
     fn record_expense(&self, expense: Expense) -> Result<(), DBError>;
     fn get_expense(&self, expense_id: ExpenseId) -> Result<Expense, DBError>;
     fn get_expense_list(&self) -> Result<Vec<(ExpenseId, u32)>, DBError>;
 }
+
+pub trait TagDBService {}
